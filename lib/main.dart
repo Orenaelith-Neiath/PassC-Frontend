@@ -25,9 +25,17 @@ Future<void> main() async {
     client: client,
   );
 
+  final themeController = PassCThemeController(); // día, noche o sistema
+
   runApp(
     PassCApp(
-      router: buildRouter(auth: auth, api: api, loginHandler: loginHandler),
+      themeController: themeController,
+      router: buildRouter(
+        auth: auth,
+        api: api,
+        loginHandler: loginHandler,
+        themeController: themeController,
+      ),
     ),
   );
 }

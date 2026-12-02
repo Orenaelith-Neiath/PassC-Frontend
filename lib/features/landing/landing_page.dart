@@ -1,20 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:passc_ui/passc_ui.dart';
 
-import '../../design/components.dart';
-import '../../design/surface.dart';
-import '../../design/theme.dart';
-import '../../design/tokens.dart';
-
 class LandingPage extends StatelessWidget {
   const LandingPage({
     required this.loginHandler,
     required this.onLoggedIn,
+    required this.themeController,
     super.key,
   });
 
   final LoginHandler loginHandler;
   final void Function(LoginSuccess result) onLoggedIn;
+  final PassCThemeController themeController;
 
   void _openLogin(BuildContext context) {
     showDialog<void>(
@@ -61,90 +58,118 @@ class LandingPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final p = context.liquid;
+    final narrow = MediaQuery.sizeOf(context).width < 600;
 
     return Scaffold(
-      body: Center(
-        child: SingleChildScrollView(
-          clipBehavior: Clip.none,
-          padding: const EdgeInsets.all(48),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
-            child: TweenAnimationBuilder<double>(
-              tween: Tween<double>(begin: 0, end: 1),
-              duration: LiquidMotion.of(context, LiquidMotion.enter),
-              curve: LiquidMotion.settle,
-              builder: (context, t, child) => Opacity(
-                opacity: t,
-                child: Transform.translate(
-                  offset: Offset(0, (1 - t) * 16),
-                  child: child,
-                ),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    'PassC',
-                    style: theme.textTheme.displayMedium,
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'Un autenticador y gestor de usuarios: una sola cuenta para '
-                        'tus servicios y un solo lugar para administrar tus datos '
-                        'y tus sesiones.',
-                    style: theme.textTheme.bodyLarge?.copyWith(color: p.inkMuted),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 40),
-                  const LiquidSurface(
-                    radius: LiquidGeometry.radiusL,
-                    padding: EdgeInsets.all(28),
+      body: SafeArea(
+        child: Stack(
+          children: [
+            Center(
+              child: SingleChildScrollView(
+                clipBehavior: Clip.none,
+                padding: const EdgeInsets.fromLTRB(32, 80, 32, 48),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 600),
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween<double>(begin: 0, end: 1),
+                    duration: LiquidMotion.of(context, LiquidMotion.enter),
+                    curve: LiquidMotion.settle,
+                    builder: (context, t, child) => Opacity(
+                      opacity: t,
+                      child: Transform.translate(
+                        offset: Offset(0, (1 - t) * 16),
+                        child: child,
+                      ),
+                    ),
                     child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        _Feature(
-                          icon: Icons.person_outline,
-                          title: 'Una sola cuenta',
-                          text: 'Un único acceso para todos tus servicios.',
+                        Text(
+                          'NEIATH',
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            letterSpacing: 4,
+                            color: p.inkMuted,
+                          ),
+                          textAlign: TextAlign.center,
                         ),
-                        SizedBox(height: 24),
-                        _Feature(
-                          icon: Icons.tune,
-                          title: 'Tus datos, en un solo lugar',
-                          text: 'Consulta y edita tu perfil cuando quieras.',
+                        const SizedBox(height: 16),
+                        Text(
+                          'Bienvenido al ecosistema de software Neiath',
+                          style: theme.textTheme.displayMedium?.copyWith(
+                            fontSize: narrow ? 34 : 44,
+                          ),
+                          textAlign: TextAlign.center,
                         ),
-                        SizedBox(height: 24),
-                        _Feature(
-                          icon: Icons.devices_outlined,
-                          title: 'Sesiones bajo control',
-                          text: 'Revisa dónde has iniciado sesión y ciérralas.',
+                        const SizedBox(height: 20),
+                        Text(
+                          'PassC es tu cuenta única para todo el software de '
+                              'Neiath. Desde aquí inicias sesión y administras tu '
+                              'perfil, tus datos y tus sesiones.',
+                          style: theme.textTheme.bodyLarge?.copyWith(
+                            color: p.inkMuted,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 40),
+                        const LiquidSurface(
+                          radius: LiquidGeometry.radiusL,
+                          padding: EdgeInsets.all(28),
+                          child: Column(
+                            children: [
+                              _Feature(
+                                icon: Icons.person_outline,
+                                title: 'Una sola cuenta',
+                                text: 'Un único acceso para todos los servicios '
+                                    'del ecosistema.',
+                              ),
+                              SizedBox(height: 24),
+                              _Feature(
+                                icon: Icons.tune,
+                                title: 'Tu perfil, en un solo lugar',
+                                text: 'Consulta y gestiona tus datos cuando '
+                                    'quieras.',
+                              ),
+                              SizedBox(height: 24),
+                              _Feature(
+                                icon: Icons.devices_outlined,
+                                title: 'Sesiones bajo control',
+                                text: 'Revisa dónde has iniciado sesión y '
+                                    'ciérralas.',
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 40),
+                        Wrap(
+                          spacing: 16,
+                          runSpacing: 16,
+                          alignment: WrapAlignment.center,
+                          children: [
+                            LiquidButton(
+                              filled: true,
+                              onPressed: () => _openLogin(context),
+                              child: const Text('Iniciar sesión'),
+                            ),
+                            // Se activa cuando passc_ui incluya el registro.
+                            const LiquidButton(
+                              onPressed: null,
+                              child: Text('Crear cuenta'),
+                            ),
+                          ],
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 40),
-                  Wrap(
-                    spacing: 16,
-                    runSpacing: 16,
-                    alignment: WrapAlignment.center,
-                    children: [
-                      LiquidButton(
-                        filled: true,
-                        onPressed: () => _openLogin(context),
-                        child: const Text('Iniciar sesión'),
-                      ),
-                      // Se activa cuando passc_ui incluya el registro.
-                      const LiquidButton(
-                        onPressed: null,
-                        child: Text('Crear cuenta'),
-                      ),
-                    ],
-                  ),
-                ],
+                ),
               ),
             ),
-          ),
+            Positioned(
+              top: 16,
+              right: 24,
+              child: PassCThemeSwitch(controller: themeController),
+            ),
+          ],
         ),
       ),
     );

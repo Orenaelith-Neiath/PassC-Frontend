@@ -10,6 +10,7 @@ GoRouter buildRouter({
   required AuthController auth,
   required ApiClient api,
   required LoginHandler loginHandler,
+  required PassCThemeController themeController,
 }) {
   return GoRouter(
     initialLocation: '/inicio',
@@ -33,11 +34,16 @@ GoRouter buildRouter({
         builder: (context, state) => LandingPage(
           loginHandler: loginHandler,
           onLoggedIn: auth.onLoginSuccess,
+          themeController: themeController,
         ),
       ),
       GoRoute(
         path: '/:username',
-        builder: (context, state) => ProfilePage(auth: auth, api: api),
+        builder: (context, state) => ProfilePage(
+          auth: auth,
+          api: api,
+          themeController: themeController,
+        ),
       ),
     ],
   );

@@ -2,6 +2,6 @@
 class AppConfig {
   static const apiBase = String.fromEnvironment(
     'API_BASE',
-    defaultValue: 'https://passc.neiath.com',
+    defaultValue: 'https://api-passc.neiath.com',
   );
 }
