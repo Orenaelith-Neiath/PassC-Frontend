@@ -4,17 +4,23 @@ import 'package:passc_ui/passc_ui.dart';
 class LandingPage extends StatelessWidget {
   const LandingPage({
     required this.loginHandler,
+    required this.registerHandler,
     required this.onLoggedIn,
     required this.themeController,
     super.key,
   });
 
   final LoginHandler loginHandler;
+  final RegisterHandler registerHandler;
   final void Function(LoginSuccess result) onLoggedIn;
   final PassCThemeController themeController;
 
-  void _openLogin(BuildContext context) {
-    showDialog<void>(
+  Future<void> _showCard(
+      BuildContext context, {
+        required String title,
+        required Widget Function(BuildContext dialogContext) form,
+      }) {
+    return showDialog<void>(
       context: context,
       builder: (dialogContext) => Dialog(
         backgroundColor: Colors.transparent,
@@ -34,17 +40,11 @@ class LandingPage extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    'Iniciar sesión',
+                    title,
                     style: Theme.of(dialogContext).textTheme.headlineSmall,
                   ),
                   const SizedBox(height: 24),
-                  PassCLoginForm(
-                    handler: loginHandler,
-                    onSuccess: (result) {
-                      Navigator.of(dialogContext).pop(); // cierra el diálogo primero
-                      onLoggedIn(result);
-                    },
-                  ),
+                  form(dialogContext),
                 ],
               ),
             ),
@@ -53,6 +53,30 @@ class LandingPage extends StatelessWidget {
       ),
     );
   }
+
+  void _openLogin(BuildContext context) => _showCard(
+    context,
+    title: 'Iniciar sesión',
+    form: (dialogContext) => PassCLoginForm(
+      handler: loginHandler,
+      onSuccess: (result) {
+        Navigator.of(dialogContext).pop(); // cierra el diálogo primero
+        onLoggedIn(result);
+      },
+    ),
+  );
+
+  void _openRegister(BuildContext context) => _showCard(
+    context,
+    title: 'Crear cuenta',
+    form: (dialogContext) => PassCRegisterForm(
+      handler: registerHandler,
+      onSuccess: (_) {
+        Navigator.of(dialogContext).pop();
+        _openLogin(context); // el registro no inicia sesión solo
+      },
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -152,9 +176,9 @@ class LandingPage extends StatelessWidget {
                               child: const Text('Iniciar sesión'),
                             ),
                             // Se activa cuando passc_ui incluya el registro.
-                            const LiquidButton(
-                              onPressed: null,
-                              child: Text('Crear cuenta'),
+                            LiquidButton(
+                              onPressed: () => _openRegister(context),
+                              child: const Text('Crear cuenta'),
                             ),
                           ],
                         ),

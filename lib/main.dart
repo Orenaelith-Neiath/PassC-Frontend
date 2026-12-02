@@ -19,6 +19,7 @@ Future<void> main() async {
   final auth = AuthController(apiBase: AppConfig.apiBase, client: client);
   await auth.restore(); // ¿hay sesión válida?
 
+
   final api = ApiClient(apiBase: AppConfig.apiBase, auth: auth, client: client);
   final loginHandler = HttpLoginHandler(
     Uri.parse('${AppConfig.apiBase}/auth/login'),
@@ -27,6 +28,10 @@ Future<void> main() async {
 
   final themeController = PassCThemeController(); // día, noche o sistema
 
+  final registerHandler = HttpRegisterHandler(
+    Uri.parse('${AppConfig.apiBase}/auth/register'),
+  );
+
   runApp(
     PassCApp(
       themeController: themeController,
@@ -34,6 +39,7 @@ Future<void> main() async {
         auth: auth,
         api: api,
         loginHandler: loginHandler,
+        registerHandler: registerHandler, // nuevo
         themeController: themeController,
       ),
     ),

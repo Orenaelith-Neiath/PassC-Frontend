@@ -10,6 +10,7 @@ GoRouter buildRouter({
   required AuthController auth,
   required ApiClient api,
   required LoginHandler loginHandler,
+  required RegisterHandler registerHandler, // nuevo
   required PassCThemeController themeController,
 }) {
   return GoRouter(
@@ -33,6 +34,7 @@ GoRouter buildRouter({
         path: '/inicio',
         builder: (context, state) => LandingPage(
           loginHandler: loginHandler,
+          registerHandler: registerHandler, // nuevo
           onLoggedIn: auth.onLoginSuccess,
           themeController: themeController,
         ),
