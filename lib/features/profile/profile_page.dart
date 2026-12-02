@@ -1,10 +1,13 @@
-import 'dart:convert';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:passc_ui/passc_ui.dart';
 
 import '../../core/api_client.dart';
 import '../auth/auth_controller.dart';
+import 'profile_api.dart';
+import 'profile_models.dart';
+import 'widgets/identifier_editor.dart';
+import 'widgets/password_card.dart';
+import 'widgets/profile_card.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({
@@ -23,24 +26,34 @@ class ProfilePage extends StatefulWidget {
 }
 
 class _ProfilePageState extends State<ProfilePage> {
-  static const _fields = {
-    'uid': 'UID',
-    'username': 'Usuario',
-    'realName': 'Nombre',
-    'alias': 'Alias',
-    'birthDate': 'Nacimiento',
-    'gender': 'Género',
-    'description': 'Descripción',
-  };
+  late final _profileApi = ProfileApi(widget.api);
+  Profile? _profile;
+  bool _loading = true;
 
-  late Future<Map<String, Object?>> _profile = _load();
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
 
-  Future<Map<String, Object?>> _load() async {
-    final res = await widget.api.get('/users/me');
-    if (res.statusCode != 200) throw StateError('HTTP ${res.statusCode}');
-    return Map<String, Object?>.from(
-      jsonDecode(utf8.decode(res.bodyBytes)) as Map,
-    );
+  Future<void> _load() async {
+    final result = await _profileApi.load();
+    if (!mounted) return;
+    setState(() {
+      _loading = false;
+      if (result case ApiOk(:final value)) _profile = value;
+    });
+  }
+
+  void _retry() {
+    setState(() => _loading = true);
+    _load();
+  }
+
+  void _onUsernameChanged(String username) {
+    // El router redirige a /<nuevo username> al cambiar la sesión.
+    widget.auth.updateUser({'username': username});
+    _load();
   }
 
   @override
@@ -76,10 +89,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   padding: const EdgeInsets.all(32),
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 560),
-                    child: FutureBuilder<Map<String, Object?>>(
-                      future: _profile,
-                      builder: _buildBody,
-                    ),
+                    child: _buildBody(context),
                   ),
                 ),
               ),
@@ -90,21 +100,18 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
-  Widget _buildBody(
-      BuildContext context,
-      AsyncSnapshot<Map<String, Object?>> snapshot,
-      ) {
-    final theme = Theme.of(context);
-    final p = context.liquid;
+  Widget _buildBody(BuildContext context) {
+    final profile = _profile;
 
-    if (snapshot.connectionState != ConnectionState.done) {
+    if (profile == null && _loading) {
       return const Padding(
         padding: EdgeInsets.all(48),
         child: Center(child: CircularProgressIndicator()),
       );
     }
 
-    if (snapshot.hasError) {
+    if (profile == null) {
+      final p = context.liquid;
       return LiquidSurface(
         radius: LiquidGeometry.radiusL,
         padding: const EdgeInsets.all(28),
@@ -123,7 +130,7 @@ class _ProfilePageState extends State<ProfilePage> {
             Padding(
               padding: const EdgeInsets.all(8),
               child: LiquidButton(
-                onPressed: () => setState(() => _profile = _load()),
+                onPressed: _retry,
                 child: const Text('Reintentar'),
               ),
             ),
@@ -132,43 +139,20 @@ class _ProfilePageState extends State<ProfilePage> {
       );
     }
 
-    final data = snapshot.data!;
-    final username = widget.auth.username;
-
-    return LiquidSurface(
-      radius: LiquidGeometry.radiusL,
-      padding: const EdgeInsets.all(28),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text('Mi perfil', style: theme.textTheme.headlineSmall),
-          if (username != null) ...[
-            const SizedBox(height: 4),
-            Text(
-              '@$username',
-              style: theme.textTheme.bodyMedium?.copyWith(color: p.inkMuted),
-            ),
-          ],
-          for (final entry in _fields.entries)
-            Padding(
-              padding: const EdgeInsets.only(top: 20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    entry.value,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: p.inkMuted,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text('${data[entry.key] ?? '—'}', style: theme.textTheme.bodyLarge),
-                ],
-              ),
-            ),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ProfileCard(profile: profile, api: _profileApi, onSaved: _load),
+        const SizedBox(height: 28),
+        IdentifiersCard(
+          profile: profile,
+          api: _profileApi,
+          onUidChanged: _load,
+          onUsernameChanged: _onUsernameChanged,
+        ),
+        const SizedBox(height: 28),
+        PasswordCard(api: _profileApi),
+      ],
     );
   }
 }

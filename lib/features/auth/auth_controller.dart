@@ -144,4 +144,11 @@ class AuthController extends ChangeNotifier {
     _status = AuthStatus.signedOut;
     notifyListeners();
   }
+  /// Actualiza datos del usuario en memoria (ej. tras cambiar el username).
+  void updateUser(Map<String, Object?> changes) {
+    final current = _user;
+    if (current == null) return;
+    _user = {...current, ...changes};
+    notifyListeners();
+  }
 }
